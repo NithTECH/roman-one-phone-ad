@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Roman One — 3D Product Film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #05070d;
+    --ink-2: #0b1120;
+    --cyan: #5ce1ff;
+    --violet: #9d7bff;
+    --text: #eef3ff;
+    --muted: #8a96b2;
+    --display: "Space Grotesk", sans-serif;
+    --body: "Inter", sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--body);
+    overflow: hidden;
+  }
+
+  #scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+
+  /* A soft radial wash sits behind the 3D hero, quiet and disciplined. */
+  .wash {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 55% at 50% 48%, rgba(92,225,255,.10), transparent 70%),
+      radial-gradient(40% 40% at 78% 78%, rgba(157,123,255,.10), transparent 70%);
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: .035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(22px, 4vw, 48px);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(15px, 1.4vw, 19px);
+    letter-spacing: .22em;
+  }
+
+  .brand span { color: var(--cyan); }
+
+  .tag {
+    font-size: 11px;
+    letter-spacing: .18em;
+    color: var(--muted);
+  }
+
+  .hero {
+    max-width: 520px;
+    margin-bottom: clamp(8px, 2vh, 24px);
+  }
+
+  .intro {
+    font-family: var(--display);
+    font-size: clamp(13px, 1.3vw, 15px);
+    color: var(--cyan);
+    letter-spacing: .04em;
+    margin-bottom: 14px;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: rise .9s .2s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(46px, 7vw, 92px);
+    line-height: .98;
+    letter-spacing: -.035em;
+    opacity: 0;
+    transform: translateY(14px);
+    animation: rise 1s .35s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--muted);
+    display: block;
+    font-size: .42em;
+    font-weight: 400;
+    letter-spacing: -.01em;
+    margin-top: 12px;
+    line-height: 1.2;
+  }
+
+  .features {
+    display: flex;
+    gap: clamp(16px, 3vw, 34px);
+    margin-top: clamp(18px, 3vh, 30px);
+    opacity: 0;
+    animation: rise 1s .6s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+
+  .feature {
+    border-left: 1px solid rgba(238,243,255,.16);
+    padding-left: 12px;
+  }
+
+  .feature b {
+    display: block;
+    font-family: var(--display);
+    font-size: clamp(13px, 1.3vw, 15px);
+    font-weight: 500;
+  }
+
+  .feature small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 3px;
+  }
+
+  .bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .cta {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 22px;
+    border: 1px solid rgba(92,225,255,.5);
+    border-radius: 100px;
+    color: var(--text);
+    background: rgba(92,225,255,.06);
+    font-family: var(--display);
+    font-size: 13px;
+    letter-spacing: .02em;
+    cursor: pointer;
+    opacity: 0;
+    animation: rise 1s .75s cubic-bezier(.2,.7,.2,1) forwards;
+    transition: background .25s ease, border-color .25s ease;
+  }
+
+  .cta:hover { background: rgba(92,225,255,.16); border-color: var(--cyan); }
+  .cta:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  .cta .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+
+  .hint {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: .12em;
+    opacity: 0;
+    animation: rise 1s .9s ease forwards;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .spec-toggle {
+    pointer-events: auto;
+    padding: 13px 22px;
+    border: 1px solid rgba(238,243,255,.18);
+    border-radius: 100px;
+    color: var(--muted);
+    background: transparent;
+    font-family: var(--display);
+    font-size: 13px;
+    letter-spacing: .02em;
+    cursor: pointer;
+    opacity: 0;
+    animation: rise 1s .85s cubic-bezier(.2,.7,.2,1) forwards;
+    transition: color .25s ease, border-color .25s ease;
+  }
+
+  .spec-toggle:hover { color: var(--text); border-color: rgba(238,243,255,.5); }
+  .spec-toggle:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+  .specs {
+    position: fixed;
+    top: 0; right: 0;
+    width: min(420px, 100vw);
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    transform: translateX(102%);
+    transition: transform .55s cubic-bezier(.2,.7,.2,1);
+    background: rgba(6, 10, 20, .88);
+    backdrop-filter: blur(20px);
+    border-left: 1px solid rgba(238,243,255,.1);
+    padding: clamp(28px, 5vw, 54px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .specs.open { transform: translateX(0); pointer-events: auto; }
+
+  .specs h2 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(26px, 3vw, 34px);
+    letter-spacing: -.02em;
+    margin-bottom: 8px;
+  }
+
+  .specs .lead { color: var(--muted); font-size: 13px; margin-bottom: 30px; }
+
+  .specs dl { display: grid; }
+
+  .specs dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 18px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(238,243,255,.09);
+  }
+
+  .specs dt { color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+  .specs dd { font-family: var(--display); font-size: 14px; text-align: right; }
+
+  .specs-close {
+    position: absolute;
+    top: clamp(22px, 4vw, 48px);
+    right: clamp(22px, 4vw, 48px);
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(238,243,255,.2);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .specs-close:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  @keyframes rise {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* The phone is the single bold element; everything else stays quiet. */
+  @media (max-width: 640px) {
+    .tag { display: none; }
+    .features { gap: 14px; flex-wrap: wrap; }
+    .hero { margin-bottom: 4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro, h1, .features, .cta, .hint { animation: none; opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+  <div id="scene"></div>
+  <div class="wash"></div>
+  <div class="grain"></div>
+
+  <div class="overlay">
+    <div class="topbar">
+      <div class="brand">ROMAN<span>.</span></div>
+      <div class="tag">PRODUCT FILM / 001</div>
+    </div>
+
+    <div class="hero">
+      <div class="intro">Meet Roman One</div>
+      <h1>Light,<br />made tangible.<em>A screen with no edges, and a body that disappears in your hand.</em></h1>
+      <div class="features">
+        <div class="feature"><b>6.7″</b><small>Edge-to-edge</small></div>
+        <div class="feature"><b>Triple lens</b><small>Studio-grade camera</small></div>
+        <div class="feature"><b>All day</b><small>From one charge</small></div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="actions">
+        <button class="cta" id="cta"><span class="dot"></span>See the details</button>
+        <button class="spec-toggle" id="spec-toggle" aria-expanded="false">Specifications</button>
+      </div>
+      <div class="hint">DRAG TO ROTATE</div>
+    </div>
+  </div>
+
+  <aside class="specs" id="specs" aria-hidden="true" label="Specifications">
+    <button class="specs-close" id="specs-close" aria-label="Close specifications">×</button>
+    <h2>Technical details</h2>
+    <p class="lead">Roman One. Built without compromise.</p>
+    <dl>
+      <div><dt>Display</dt><dd>6.7″ AMOLED · 120Hz</dd></div>
+      <div><dt>Chipset</dt><dd>Roman R1 · 3nm</dd></div>
+      <div><dt>Camera</dt><dd>50MP triple · OIS</dd></div>
+      <div><dt>Battery</dt><dd>5,000mAh · 65W</dd></div>
+      <div><dt>Memory</dt><dd>12GB · 256GB</dd></div>
+      <div><dt>Build</dt><dd>Titanium · IP68</dd></div>
+    </dl>
+  </aside>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+    const mount = document.getElementById('scene');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 0.15, 7.4);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    mount.appendChild(renderer.domElement);
+
+    // ---- Lighting: one key, two quiet rim lights for a premium edge. ----
+    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+
+    const key = new THREE.DirectionalLight(0xffffff, 3.0);
+    key.position.set(3, 4, 5);
+    scene.add(key);
+
+    const rimCyan = new THREE.PointLight(0x5ce1ff, 60, 18);
+    rimCyan.position.set(-4.5, 1.5, -2.5);
+    scene.add(rimCyan);
+
+    const rimViolet = new THREE.PointLight(0x9d7bff, 45, 18);
+    rimViolet.position.set(4.5, -2.5, -2);
+    scene.add(rimViolet);
+
+    const fill = new THREE.PointLight(0xffffff, 18, 14);
+    fill.position.set(0, -3, 4);
+    scene.add(fill);
+
+    // ---- Screen wallpaper, drawn once into a canvas texture. ----
+    function screenTexture() {
+      const c = document.createElement('canvas');
+      c.width = 640; c.height = 1380;
+      const x = c.getContext('2d');
+
+      const g = x.createLinearGradient(0, 0, 640, 1380);
+      g.addColorStop(0, '#06183a');
+      g.addColorStop(0.5, '#0a2b5e');
+      g.addColorStop(1, '#03060f');
+      x.fillStyle = g;
+      x.fillRect(0, 0, 640, 1380);
+
+      const orb = (cx, cy, r, col) => {
+        const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+        rg.addColorStop(0, col);
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = rg;
+        x.fillRect(0, 0, 640, 1380);
+      };
+      orb(150, 330, 340, 'rgba(92,225,255,.55)');
+      orb(500, 900, 380, 'rgba(157,123,255,.5)');
+      orb(320, 1180, 260, 'rgba(92,225,255,.25)');
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return tex;
+    }
+
+    // ---- The phone, built procedurally so no model files are needed. ----
+    const phone = new THREE.Group();
+    scene.add(phone);
+
+    const W = 2.05, H = 4.35, D = 0.30, R = 0.30;
+
+    // Frame / body
+    const body = new THREE.Mesh(
+      new RoundedBoxGeometry(W, H, D, 6, R),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x1a2030, metalness: 0.95, roughness: 0.28,
+        clearcoat: 0.6, clearcoatRoughness: 0.25
+      })
+    );
+    phone.add(body);
+
+    // Front glass with the live wallpaper
+    const screen = new THREE.Mesh(
+      new THREE.PlaneGeometry(W - 0.16, H - 0.16),
+      new THREE.MeshBasicMaterial({ map: screenTexture() })
+    );
+    screen.position.z = D / 2 + 0.006;
+    phone.add(screen);
+
+    // A thin glass sheet above the screen for a subtle reflection band
+    const glass = new THREE.Mesh(
+      new THREE.PlaneGeometry(W - 0.16, H - 0.16),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xffffff, transparent: true, opacity: 0.06,
+        metalness: 0, roughness: 0.05, clearcoat: 1, depthWrite: false
+      })
+    );
+    glass.position.z = D / 2 + 0.012;
+    phone.add(glass);
+
+    // Camera island on the back
+    const island = new THREE.Mesh(
+      new RoundedBoxGeometry(0.92, 0.92, 0.10, 5, 0.22),
+      new THREE.MeshPhysicalMaterial({ color: 0x11161f, metalness: 0.85, roughness: 0.3 })
+    );
+    island.position.set(-0.48, 1.42, -(D / 2 + 0.045));
+    phone.add(island);
+
+    const lensMat = new THREE.MeshPhysicalMaterial({
+      color: 0x05070d, metalness: 0.6, roughness: 0.1,
+      clearcoat: 1, clearcoatRoughness: 0.05
+    });
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x6f7a90, metalness: 1, roughness: 0.25 });
+    [[-0.48, 1.42], [-0.48, 0.92], [0.02, 1.17]].forEach(([lx, ly]) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 12, 32), ringMat);
+      ring.position.set(lx, ly, -(D / 2 + 0.10));
+      phone.add(ring);
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 32), lensMat);
+      lens.rotation.x = Math.PI / 2;
+      lens.position.set(lx, ly, -(D / 2 + 0.105));
+      phone.add(lens);
+    });
+
+    // Side buttons
+    const btnMat = new THREE.MeshStandardMaterial({ color: 0x8a94a8, metalness: 1, roughness: 0.3 });
+    const power = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.5, 0.12, 3, 0.02), btnMat);
+    power.position.set(W / 2 + 0.01, 0.95, 0);
+    phone.add(power);
+    const vol = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.78, 0.12, 3, 0.02), btnMat);
+    vol.position.set(-(W / 2 + 0.01), 0.78, 0);
+    phone.add(vol);
+
+    // ---- Drifting particles, kept sparse so they don't read as noise. ----
+    const COUNT = 140;
+    const pos = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT; i++) {
+      pos[i*3]   = (Math.random() - 0.5) * 12;
+      pos[i*3+1] = (Math.random() - 0.5) * 9;
+      pos[i*3+2] = (Math.random() - 0.5) * 6 - 1;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+      color: 0x9fdcff, size: 0.028, transparent: true, opacity: 0.55,
+      blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+    }));
+    scene.add(particles);
+
+    // ---- Interaction: drag to rotate, with a gentle idle orbit. ----
+    let targetY = -0.35, targetX = 0.12, dragging = false, lastX = 0, lastY = 0;
+    const el = renderer.domElement;
+    el.addEventListener('pointerdown', e => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      targetY += (e.clientX - lastX) * 0.008;
+      targetX += (e.clientY - lastY) * 0.006;
+      targetX = Math.max(-0.6, Math.min(0.6, targetX));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    el.addEventListener('pointerup', () => { dragging = false; });
+
+    document.getElementById('cta').addEventListener('click', () => {
+      targetY += Math.PI;
+    });
+
+    const specToggle = document.getElementById('spec-toggle');
+    const specs = document.getElementById('specs');
+    const specsClose = document.getElementById('specs-close');
+
+    function setSpecs(open) {
+      specs.classList.toggle('open', open);
+      specs.setAttribute('aria-hidden', String(!open));
+      specToggle.setAttribute('aria-expanded', String(open));
+    }
+    specToggle.addEventListener('click', () => setSpecs(!specs.classList.contains('open')));
+    specsClose.addEventListener('click', () => setSpecs(false));
+    addEventListener('keydown', e => { if (e.key === 'Escape') setSpecs(false); });
+
+    // ---- Intro reveal ----
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = performance.now();
+    phone.scale.setScalar(reduce ? 1 : 0.82);
+
+    function frame(now) {
+      const t = (now - start) / 1000;
+      if (!reduce) {
+        const e = Math.min(1, t / 1.4);
+        phone.scale.setScalar(0.82 + 0.18 * (1 - Math.pow(1 - e, 3)));
+        if (!dragging) targetY += 0.0016; // slow, deliberate idle turn
+        phone.rotation.y += (targetY - phone.rotation.y) * 0.06;
+        phone.rotation.x += (targetX + Math.sin(t * 0.5) * 0.04 - phone.rotation.x) * 0.06;
+        camera.position.y = 0.15 + Math.sin(t * 0.4) * 0.08;
+        camera.lookAt(0, 0.05, 0);
+        particles.rotation.y += 0.0006;
+        particles.rotation.x += 0.00025;
+      } else {
+        phone.rotation.y = targetY;
+        phone.rotation.x = targetX;
+      }
+      renderer.render(scene, camera);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  </script>
+</body>
+</html>
